@@ -54,37 +54,52 @@ export const education: EducationItem[] = [
     program: "STEM",
     period: "2020 – 2022",
   },
+  {
+    school: "Pantay National High School",
+    program: "Junior High School",
+    period: "2018 – 2020",
+  },
+  {
+    school: "Milestone Innovative Academy",
+    program: "Elementary",
+    period: "2016 – 2018",
+  },
+  {
+    school: "Sauyo Elementary School",
+    program: "Primary Education",
+    period: "2009 – 2016",
+  },
 ];
 
 export const certifications: CertificationItem[] = [
+  {
+    title: "WordPress Website Development Training",
+    issuer: "Transcend Enterprise Solutions",
+    date: "Mar 2026",
+  },
+  {
+    title: "Dean's Lister (1st–4th Year)",
+    issuer: "World Citi Colleges",
+    date: "2022–2026",
+  },
   {
     title: "Best in Java Programming",
     issuer: "World Citi Colleges",
     date: "2022",
   },
   {
-    title: "Dean's Lister",
-    issuer: "World Citi Colleges",
-    date: "1st–4th Year, 2022–2026",
-  },
-  {
-    title: "WordPress Website Development Training",
-    issuer: "Transcend Enterprise Solutions",
-    date: "March 2026",
-  },
-  {
     title: "iSITE National IT Skills Competition",
     issuer: "World Citi Colleges",
-    date: "March 2025",
+    date: "Mar 2025",
   },
   {
     title: "Data Speaks, Careers Listen",
     issuer: "ISITE Inc.",
-    date: "November 2025",
+    date: "Nov 2025",
   },
   {
     title: "Cybersecurity Awareness & eGov SuperApp Orientation",
     issuer: "DICT Region IV-A",
-    date: "August 2025",
+    date: "Aug 2025",
   },
 ];

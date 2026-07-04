@@ -1,31 +1,39 @@
 "use client";
 
 import Image from "next/image";
-import { ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { certifications, education } from "../src/data/experience";
 
 const navItems = [
   { id: "home", label: "Home" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
+  { id: "education", label: "Education" },
   { id: "contact", label: "Contact" },
 ];
 
+type ProjectView = "card" | "list" | "carousel";
+
 const focusCards = [
   {
-    title: "WordPress & Product Sites",
-    description: "Crafting polished, client-ready websites with strong structure, speed, and clarity.",
-    icon: "🌐",
+    title: "Studying Laravel",
+    description: "Expanding backend skills with Laravel to build more robust and scalable web applications.",
+    icon: "📚",
   },
   {
-    title: "UI/UX Thinking",
-    description: "Designing interfaces that feel intuitive, modern, and easy to navigate.",
+    title: "Taking Art Commissions",
+    description: "Continuing to create custom digital illustrations and character art for clients.",
     icon: "🎨",
   },
   {
-    title: "Visual Storytelling",
-    description: "Blending illustration, branding, and web design into cohesive digital experiences.",
-    icon: "✏️",
+    title: "Polishing WordPress Skills",
+    description: "Deepening expertise in WordPress development, custom plugins, and client site delivery.",
+    icon: "🌐",
+  },
+  {
+    title: "Building This Portfolio",
+    description: "Crafting this portfolio with Next.js, Tailwind CSS, and Claude AI.",
+    icon: "💻",
   },
 ];
 
@@ -68,66 +76,61 @@ const experienceCards = [
     title: "Junior Web Developer – Intern",
     company: "Transcend",
     period: "JAN 2026 – APR 2026",
-    summary:
-      "Redesigned and developed WordPress mockups for National Development Company, rebuilding the site with improved UI; design shortlisted and client-approved.",
+    summary: "Redesigned and developed WordPress mockups for National Development Company, rebuilding the site with improved UI; design shortlisted and client-approved.",
   },
   {
     title: "Web Developer (WordPress)",
     company: "IT Wattsavers",
     period: "DEC 2025 – APR 2026",
-    summary:
-      "Built site structure through development, integrating an interactive virtual map; client-approved output commended for meeting all requirements.",
+    summary: "Built site structure through development, integrating an interactive virtual map; client-approved output commended for meeting all requirements.",
   },
   {
     title: "Freelance Digital Illustrator",
     company: "Self-employed",
     period: "DEC 2021 – DEC 2025",
-    summary:
-      "Completed 50+ custom character art and graphic commissions in Ibis Paint, building a loyal repeat-client base.",
+    summary: "Completed 50+ custom character art and graphic commissions in Ibis Paint, building a loyal repeat-client base.",
   },
 ];
 
-type SkillItem = {
-  name: string;
-  icon: ReactNode;
-  color: string;
-};
-
-const makeSkillIcon = (label: string) => (
-  <span className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">{label}</span>
-);
-
-const technicalSkills: SkillItem[] = [
-  { name: "Java", icon: makeSkillIcon("JA"), color: "#ED8B00" },
-  { name: "Visual Basic", icon: makeSkillIcon("VB"), color: "#5C2D91" },
-  { name: "Python", icon: makeSkillIcon("PY"), color: "#3776AB" },
-  { name: "JavaScript", icon: makeSkillIcon("JS"), color: "#F7DF1E" },
-  { name: "WordPress", icon: makeSkillIcon("WP"), color: "#21759B" },
-  { name: "PHP", icon: makeSkillIcon("PH"), color: "#777BB4" },
-  { name: "MySQL", icon: makeSkillIcon("SQL"), color: "#4479A1" },
-  { name: "Figma", icon: makeSkillIcon("FG"), color: "#F24E1E" },
-  { name: "Canva", icon: makeSkillIcon("CA"), color: "#00C4CC" },
-  { name: "UI/UX", icon: makeSkillIcon("UX"), color: "#618764" },
-  { name: "Basic Networking", icon: makeSkillIcon("NET"), color: "#8B5E3C" },
-  { name: "Digital Illustration", icon: makeSkillIcon("DI"), color: "#9CB080" },
-  { name: "Ibis Paint", icon: makeSkillIcon("IB"), color: "#6ABF69" },
-  { name: "Blender (Basic)", icon: makeSkillIcon("BL"), color: "#F5792A" },
-  { name: "Graphic Design", icon: makeSkillIcon("GD"), color: "#618764" },
-];
-
-const softSkills = ["Fast Learner", "Adaptable", "Team Collaboration", "Goal-oriented", "Ability to Translate Requirements into Design"];
+const programmingSkills = ["Java", "Visual Basic", "Python", "JavaScript", "PHP", "MySQL", "Basic Networking", "GitHub"];
+const webTools = ["WordPress", "Figma", "Canva", "Tailwind CSS", "UI/UX", "Hostinger", "Flutter", "Next.js"];
+const designSkills = ["Digital Illustration", "Character Art", "Ibis Paint", "Blender (Basic)", "Graphic Design", "Print Design", "Digital Art"];
+const softSkillsList = ["🚀 Fast Learner", "🔄 Adaptable", "🤝 Team Collaboration", "🎯 Goal-oriented", "🎨 Creative", "📋 MS Word & PowerPoint", "✏️ Translate Requirements into Design"];
 
 export default function Home() {
   const [activeSection, setActiveSection] = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [mounted, setMounted] = useState(false);
+  const [projectView, setProjectView] = useState<ProjectView>("card");
+  const [activeProjectIndex, setActiveProjectIndex] = useState(0);
+  const [activeCertificationIndex, setActiveCertificationIndex] = useState(0);
+
+  useEffect(() => {
+    const storedTheme = window.localStorage.getItem("theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const initialTheme = storedTheme === "dark" || (!storedTheme && prefersDark) ? "dark" : "light";
+    document.documentElement.classList.toggle("dark", initialTheme === "dark");
+    document.documentElement.style.colorScheme = initialTheme;
+    window.localStorage.setItem("theme", initialTheme);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTheme(initialTheme);
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+    window.localStorage.setItem("theme", theme);
+  }, [theme, mounted]);
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 12);
       setShowBackToTop(window.scrollY > 300);
     };
-
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -136,75 +139,61 @@ export default function Home() {
   useEffect(() => {
     const sections = navItems
       .map(({ id }) => document.getElementById(id))
-      .filter((section): section is HTMLElement => section !== null);
-
+      .filter((s): s is HTMLElement => s !== null);
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
         });
       },
       { rootMargin: "-30% 0px -50% 0px", threshold: 0.2 },
     );
-
-    sections.forEach((section) => observer.observe(section));
+    sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.15 },
-    );
-
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
+  const activeProject = projectCards[activeProjectIndex] ?? projectCards[0];
+  const totalCerts = certifications.length;
+  const visibleCertifications = totalCerts <= 3
+    ? certifications
+    : certifications.slice(activeCertificationIndex, activeCertificationIndex + 3);
 
   return (
-    <main className="relative flex min-h-screen flex-col overflow-hidden">
-      <header
-        className={`sticky top-0 z-50 w-full px-4 py-3 transition-shadow duration-300 sm:px-6 lg:px-8 ${
-          scrolled ? "shadow-[0_8px_24px_rgba(97,135,100,0.08)]" : "shadow-none"
-        }`}
-      >
-        <nav className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-surface-border/80 bg-white/95 px-5 py-3 backdrop-blur animate-nav-slide">
-          <a href="#home" className="text-base font-black uppercase tracking-[0.35em] text-[#618764]">
-            RALex
-          </a>
-          <div className="flex items-center gap-2 sm:gap-6">
+    <main className="relative flex min-h-screen flex-col overflow-x-hidden bg-background pt-24 text-foreground transition-colors duration-300">
+
+      {/* NAVBAR */}
+      <header className={`fixed inset-x-0 top-0 z-50 w-full px-4 py-3 transition-shadow duration-300 sm:px-6 lg:px-8 ${scrolled ? "shadow-[0_8px_24px_rgba(97,135,100,0.08)]" : "shadow-none"}`}>
+        <nav className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-surface-border/80 bg-white/95 px-5 py-3 backdrop-blur dark:border-[#3b493f] dark:bg-[#1a1f19]/95">
+          <a href="#home" className="text-base font-black uppercase tracking-[0.35em] text-[#618764]">RALEX</a>
+          <div className="flex items-center gap-2 sm:gap-4">
             {navItems.map(({ id, label }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${
-                  activeSection === id ? "bg-accent text-white" : "text-foreground hover:text-accent"
-                }`}
-              >
+              <a key={id} href={`#${id}`} className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${activeSection === id ? "bg-accent text-white" : "text-foreground hover:text-accent dark:text-[#f5f5ef]"}`}>
                 {label}
               </a>
             ))}
+            {mounted ? (
+              <button
+                type="button"
+                aria-label="Toggle color theme"
+                onClick={() => setTheme((c) => (c === "dark" ? "light" : "dark"))}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-surface-border/80 bg-white text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#242922] dark:text-[#f5f5ef]"
+              >
+                {theme === "dark" ? "☀️" : "🌙"}
+              </button>
+            ) : null}
           </div>
         </nav>
       </header>
 
+      {/* GRID BACKGROUND */}
       <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(97,135,100,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(97,135,100,0.06)_1px,transparent_1px)] [background-size:72px_72px]" />
 
+      {/* HERO */}
       <section id="home" className="relative flex min-h-[calc(100vh-4.5rem)] items-center px-6 py-12 sm:px-8 lg:px-12">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
           <div className="max-w-2xl">
             <div className="mb-5">
-              <span className="inline-flex items-center gap-3 rounded-full bg-[#618764] px-5 py-3 text-sm font-semibold uppercase tracking-[0.3em] text-white shadow-[0_0_18px_rgba(97,135,100,0.28)] animate-badge-bounce">
+              <span className="inline-flex items-center gap-3 rounded-full bg-[#618764] px-5 py-3 text-sm font-semibold uppercase tracking-[0.3em] text-white shadow-[0_0_18px_rgba(97,135,100,0.28)]">
                 <span className="relative flex h-3.5 w-3.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/70 opacity-75" />
                   <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-white" />
@@ -212,68 +201,35 @@ export default function Home() {
                 Available for Work
               </span>
             </div>
-
             <h1 className="font-display text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-7xl">
-              <span className="hero-fade-up block" style={{ animationDelay: "80ms" }}>
-                Hi, I&apos;m Ralex L. Anzano.
-              </span>
+              Hi, I&apos;m Ralex L. Anzano
             </h1>
-
-            <p className="hero-fade-up mt-4 flex items-center gap-3 text-lg font-medium uppercase tracking-[0.25em] text-accent sm:text-xl" style={{ animationDelay: "360ms" }}>
+            <p className="mt-4 flex items-center gap-3 text-lg font-medium uppercase tracking-[0.25em] text-accent sm:text-xl">
               <span className="inline-block h-0.5 w-6 bg-accent" />
-              Web Developer
+              Web Developer — Artist &amp; Illustrator
             </p>
-
-            <p className="hero-fade-up mt-5 max-w-xl text-lg leading-8 text-muted sm:text-xl" style={{ animationDelay: "440ms" }}>
-              BSIT student at World Citi Colleges Antipolo, Dean’s Lister since 2022, building client-approved WordPress sites and blending UI/UX design with digital illustration.
+            <p className="mt-5 max-w-xl text-lg leading-8 text-muted sm:text-xl">
+              BSIT graduate of World Citi Colleges Antipolo (Magna Cum Laude), Dean&apos;s Lister 2022–2026, building client-approved WordPress sites and blending UI/UX design with digital illustration and art commissions.
             </p>
-
-            <div className="hero-fade-up mt-7 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "520ms" }}>
-              <a
-                href="#projects"
-                className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition duration-200 hover:bg-accent-soft focus:outline-none focus:ring-2 focus:ring-accent/60 focus:ring-offset-2 focus:ring-offset-background"
-              >
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <a href="#projects" className="inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition duration-200 hover:bg-accent-soft">
                 View Projects
               </a>
-              <a
-                href="/Ralex_Anzano_Resume.pdf"
-                download
-                className="inline-flex items-center justify-center rounded-full border border-accent bg-white px-6 py-3 text-sm font-semibold text-accent transition duration-200 hover:bg-accent/5 hover:border-accent-soft hover:text-accent-soft"
-              >
+              <a href="/Ralex_Anzano_Resume.pdf" download className="inline-flex items-center justify-center rounded-full border border-accent bg-white px-6 py-3 text-sm font-semibold text-accent transition duration-200 hover:bg-accent/5">
                 Download Resume
               </a>
             </div>
-
-            <div className="hero-fade-up mt-5 flex flex-wrap items-center gap-3" style={{ animationDelay: "600ms" }}>
-              <a
-                href="https://github.com/Rarexu15"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-surface-border/80 bg-white px-3 py-2 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-                  <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.9.58.11.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.7.08-.7 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.11-.76.41-1.27.74-1.56-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.2 11.2 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-                </svg>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <a href="https://github.com/Rarexu15" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-surface-border/80 bg-white px-3 py-2 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#242922] dark:text-white dark:hover:text-accent">
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.9.58.11.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.7.08-.7 1.17.08 1.79 1.2 1.79 1.2 1.04 1.78 2.73 1.27 3.4.97.11-.76.41-1.27.74-1.56-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.2 11.2 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
                 GitHub
               </a>
-              <a
-                href="https://www.facebook.com/izumi.uchiha.547/"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-surface-border/80 bg-white px-3 py-2 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-                  <path d="M13.5 20v-7h2.4l.3-2.8h-2.7V3.7c0-.8.2-1.4 1.4-1.4h1.5V.1c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.7v2.1H8.2V13h2.4v7h2.9Z" />
-                </svg>
+              <a href="https://www.facebook.com/izumi.uchiha.547/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-surface-border/80 bg-white px-3 py-2 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#242922] dark:text-white dark:hover:text-accent">
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true"><path d="M13.5 20v-7h2.4l.3-2.8h-2.7V3.7c0-.8.2-1.4 1.4-1.4h1.5V.1c-.3 0-1.1-.1-2.1-.1-2.1 0-3.5 1.3-3.5 3.7v2.1H8.2V13h2.4v7h2.9Z" /></svg>
                 Facebook
               </a>
-              <a
-                href="mailto:anzanoralex@gmail.com"
-                className="inline-flex items-center gap-2 rounded-full border border-surface-border/80 bg-white px-3 py-2 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-                  <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h15A2.5 2.5 0 0 1 22 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5v-11Zm2 .2 7.2 5.3a1 1 0 0 0 1.1 0l7.2-5.3v-.2H4v.2Z" />
-                </svg>
+              <a href="#contact" className="inline-flex items-center gap-2 rounded-full border border-surface-border/80 bg-white px-3 py-2 text-sm font-medium text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#242922] dark:text-white dark:hover:text-accent">
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h15A2.5 2.5 0 0 1 22 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5v-11Zm2 .2 7.2 5.3a1 1 0 0 0 1.1 0l7.2-5.3v-.2H4v.2Z" /></svg>
                 Email
               </a>
             </div>
@@ -281,23 +237,13 @@ export default function Home() {
 
           <div className="flex w-full justify-center lg:justify-end">
             <div className="profile-shell relative flex h-[520px] w-full max-w-[480px] items-end justify-end overflow-visible sm:h-[620px] sm:max-w-[520px] lg:h-[680px] lg:max-w-[560px]">
-              <div className="pointer-events-none absolute inset-0 flex items-end justify-end">
-                <svg
-                  className="absolute bottom-0 right-0 h-[420px] w-[420px] opacity-[0.12] sm:h-[480px] sm:w-[480px] lg:h-[520px] lg:w-[520px]"
-                  viewBox="0 0 240 240"
-                  aria-hidden="true"
-                  style={{ animation: "spin 26s linear infinite" }}
-                >
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <svg className="absolute h-[420px] w-[420px] opacity-[0.12]" viewBox="0 0 240 240" aria-hidden="true" style={{ animation: "spin 26s linear infinite" }}>
                   <circle cx="120" cy="120" r="90" stroke="#618764" strokeWidth="2" fill="none" />
                   <circle cx="120" cy="120" r="112" stroke="#9CB080" strokeWidth="1.5" fill="none" />
                   <circle cx="120" cy="120" r="136" stroke="#618764" strokeWidth="1" fill="none" />
                 </svg>
-                <svg
-                  className="absolute bottom-0 right-0 h-[500px] w-[500px] opacity-[0.10] sm:h-[560px] sm:w-[560px] lg:h-[620px] lg:w-[620px]"
-                  viewBox="0 0 240 240"
-                  aria-hidden="true"
-                  style={{ animation: "spin-reverse 20s linear infinite" }}
-                >
+                <svg className="absolute h-[500px] w-[500px] opacity-[0.10]" viewBox="0 0 240 240" aria-hidden="true" style={{ animation: "spin-reverse 20s linear infinite" }}>
                   <circle cx="120" cy="120" r="76" stroke="#8B5E3C" strokeWidth="1.5" fill="none" />
                   <circle cx="120" cy="120" r="100" stroke="#618764" strokeWidth="1" fill="none" />
                 </svg>
@@ -316,310 +262,306 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full bg-[#EEF3E8] px-6 py-12 sm:px-8 lg:px-12">
-        <div className="mx-auto w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-[#EEF3E8] p-7 shadow-[0_0_30px_rgba(97,135,100,0.08)] sm:p-10 lg:p-12">
-          <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.35em] text-accent">
-              CURRENT FOCUS
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-semibold text-foreground sm:text-4xl">
-              What I&apos;m Working On
-            </h2>
-          </div>
-
-          <div className="mt-8 grid gap-5 lg:grid-cols-3">
-            {focusCards.map((card, index) => (
-              <article
-                key={card.title}
-                data-reveal="bottom"
-                className="reveal-item rounded-[1.5rem] border border-surface-border/80 bg-white p-6 shadow-sm"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-2xl font-semibold text-white">
-                  {card.icon}
+      {/* CURRENT FOCUS */}
+      <section className="w-full bg-[#2B5748] px-6 py-12 text-white sm:px-8 lg:px-12">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 rounded-[2rem] border border-white/15 bg-[#2B5748] p-7 shadow-[0_0_35px_rgba(0,0,0,0.16)] sm:p-10 lg:grid-cols-2 lg:p-12">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.35em] text-[#DCE8D8]">Current focus</p>
+            <h2 className="mt-3 font-display text-3xl font-semibold text-white sm:text-4xl">What I&apos;m currently working on</h2>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {focusCards.map((card) => (
+                <div key={card.title} className="rounded-[1.25rem] border border-white/15 bg-white/10 p-4 backdrop-blur">
+                  <div className="mb-2 text-lg">{card.icon}</div>
+                  <div className="font-semibold text-[#F7FCEB]">{card.title}</div>
+                  <p className="mt-1 text-sm text-[#dce8d8]">{card.description}</p>
                 </div>
-                <h3 className="mt-4 font-display text-xl font-semibold text-foreground">
-                  {card.title}
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-muted">
-                  {card.description}
-                </p>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-[1.5rem] border border-white/15 bg-white/10 p-6 backdrop-blur">
+            <p className="text-sm font-semibold uppercase tracking-[0.35em] text-[#DCE8D8]">About me</p>
+            <p className="mt-4 text-base leading-8 text-[#F3F7EF]">
+              I&apos;m Ralex Anzano, a BSIT graduate from World Citi Colleges Antipolo (Magna Cum Laude). I combine technical web development skills with a strong creative background in digital illustration and graphic design. I&apos;ve delivered client-approved WordPress projects, built a capstone mobile app with Flutter and Gemini AI, and completed 50+ art commissions. I thrive at the intersection of code and creativity.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* PROJECTS */}
+      <section id="projects" className="relative mx-auto mt-8 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl dark:border-[#2f3b32] dark:bg-[#1f2320] sm:p-10 lg:p-12">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Selected work</p>
+            <h2 className="mt-2 font-display text-3xl font-semibold text-foreground dark:text-[#f5f5ef] sm:text-4xl">Projects</h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {([{ id: "card", label: "Card view", icon: "▦" }, { id: "list", label: "List view", icon: "☰" }, { id: "carousel", label: "Carousel view", icon: "◫" }] as const).map((option) => (
+              <button key={option.id} type="button"
+                onClick={() => { setProjectView(option.id); setActiveProjectIndex(0); }}
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${projectView === option.id ? "border-accent bg-accent text-white" : "border-surface-border/70 bg-white text-foreground hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#262b25] dark:text-[#f5f5ef]"}`}
+              >
+                <span className="text-base">{option.icon}</span>{option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {projectView === "card" && (
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {projectCards.map((project) => (
+              <article key={project.title} className="flex h-full flex-col overflow-hidden rounded-2xl border border-surface-border/70 bg-white shadow-[0_8px_24px_rgba(97,135,100,0.06)] dark:border-[#3b493f] dark:bg-[#272c26]">
+                <div className="h-52 w-full" style={{ backgroundImage: project.gradient }} />
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="font-display text-2xl font-semibold text-foreground dark:text-[#f5f5ef]">{project.title}</h3>
+                  <p className="mt-4 flex-1 text-sm leading-7 text-muted dark:text-[#c7d2c3]">{project.description}</p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {project.tech.map((item, i) => (
+                      <span key={item} className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ${i % 2 === 0 ? "bg-accent/10 text-accent" : "bg-[#8B5E3C]/10 text-[#8B5E3C]"}`}>{item}</span>
+                    ))}
+                  </div>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {project.links.map((link) => (
+                      <a key={link.label} href={link.url} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center justify-center rounded-full border border-accent bg-white px-4 py-2 text-sm font-semibold text-accent transition hover:bg-accent/5 dark:bg-[#1f2320]">{link.label}</a>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {projectView === "list" && (
+          <div className="mt-8 space-y-4">
+            {projectCards.map((project) => (
+              <article key={project.title} className="flex flex-col gap-4 rounded-2xl border border-surface-border/70 bg-white p-5 shadow-sm dark:border-[#3b493f] dark:bg-[#272c26] md:flex-row md:items-center md:justify-between">
+                <div className="flex items-start gap-4">
+                  <div className="h-16 w-3 flex-shrink-0 rounded-full" style={{ backgroundImage: project.gradient }} />
+                  <div>
+                    <h3 className="font-display text-xl font-semibold text-foreground dark:text-[#f5f5ef]">{project.title}</h3>
+                    <p className="mt-2 text-sm leading-7 text-muted dark:text-[#c7d2c3]">{project.description}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {project.tech.slice(0, 3).map((item) => (
+                    <span key={item} className="rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{item}</span>
+                  ))}
+                  <div className="ml-2 flex flex-wrap gap-2">
+                    {project.links.map((link) => (
+                      <a key={link.label} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-full border border-accent bg-white px-4 py-2 text-sm font-semibold text-accent transition hover:bg-accent/5 dark:bg-[#1f2320]">{link.label}</a>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {projectView === "carousel" && (
+          <div className="mt-8">
+            <div className="overflow-hidden rounded-[1.5rem] border border-surface-border/70 bg-[#F7FAF3] p-6 dark:border-[#3b493f] dark:bg-[#232822]">
+              <div className="flex items-center justify-between gap-4">
+                <button type="button" onClick={() => setActiveProjectIndex((activeProjectIndex + projectCards.length - 1) % projectCards.length)} className="flex-shrink-0 rounded-full border border-surface-border/70 bg-white p-3 text-xl text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#272c26] dark:text-[#f5f5ef]">←</button>
+                <div className="text-center">
+                  <h3 className="font-display text-2xl font-semibold text-foreground dark:text-[#f5f5ef]">{activeProject.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-muted dark:text-[#c7d2c3]">{activeProject.description}</p>
+                </div>
+                <button type="button" onClick={() => setActiveProjectIndex((activeProjectIndex + 1) % projectCards.length)} className="flex-shrink-0 rounded-full border border-surface-border/70 bg-white p-3 text-xl text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#272c26] dark:text-[#f5f5ef]">→</button>
+              </div>
+              <div className="mt-6 h-44 rounded-[1.25rem]" style={{ backgroundImage: activeProject.gradient }} />
+              <div className="mt-6 flex flex-wrap gap-2">
+                {activeProject.tech.map((item) => (
+                  <span key={item} className="rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{item}</span>
+                ))}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {activeProject.links.map((link) => (
+                  <a key={link.label} href={link.url} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-full border border-accent bg-white px-4 py-2 text-sm font-semibold text-accent transition hover:bg-accent/5 dark:bg-[#1f2320]">{link.label}</a>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* EXPERIENCE */}
+      <section id="experience" className="relative mx-auto mt-8 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl dark:border-[#2f3b32] dark:bg-[#1f2320] sm:p-10 lg:p-12">
+        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Career path</p>
+        <h2 className="mt-2 font-display text-3xl font-semibold text-foreground dark:text-[#f5f5ef] sm:text-4xl">Experience</h2>
+        <div className="mt-10 overflow-x-auto pb-4">
+          <div className="flex min-w-max gap-4 md:gap-6">
+            {experienceCards.map((item) => (
+              <article key={`${item.company}-${item.period}`} className="relative min-w-[280px] max-w-[280px] rounded-[1.5rem] border border-surface-border/70 bg-[#F9FCF6] p-6 shadow-[0_8px_24px_rgba(97,135,100,0.08)] dark:border-[#3b493f] dark:bg-[#2a312b] md:min-w-[320px] md:max-w-[320px]">
+                <div className="absolute left-5 top-6 h-3 w-3 rounded-full bg-[#618764]" />
+                <div className="ml-4">
+                  <h3 className="font-display text-xl font-semibold text-foreground dark:text-[#f5f5ef]">{item.title}</h3>
+                  <p className="mt-1 text-base text-accent">{item.company}</p>
+                  <span className="mt-2 block text-sm font-medium uppercase tracking-[0.2em] text-muted dark:text-[#c7d2c3]">{item.period}</span>
+                  <p className="mt-4 text-sm leading-7 text-foreground/80 dark:text-[#e8eee4]">{item.summary}</p>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="projects" className="relative mx-auto mt-8 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl sm:p-10 lg:p-12">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">
-              Selected work
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold text-foreground sm:text-4xl">
-              Projects
-            </h2>
-          </div>
-          <p className="max-w-xl text-sm leading-7 text-muted sm:text-base">
-            A sample of product and platform work built with performance, clarity, and long-term maintainability in mind.
-          </p>
-        </div>
-
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {projectCards.map((project, index) => (
-            <article
-              key={project.title}
-              data-reveal="bottom"
-              className="reveal-item flex h-full flex-col overflow-hidden rounded-2xl border border-surface-border/70 bg-white shadow-[0_8px_24px_rgba(97,135,100,0.06)]"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              <div className="h-52 w-full" style={{ backgroundImage: project.gradient }} />
-
-              <div className="flex flex-1 flex-col p-6">
-                <h3 className="font-display text-2xl font-semibold text-foreground">
-                  {project.title}
-                </h3>
-
-                <p className="mt-4 flex-1 text-sm leading-7 text-muted">
-                  {project.description}
-                </p>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {project.tech.map((item, itemIndex) => (
-                    <span
-                      key={item}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ${
-                        itemIndex % 2 === 0 ? "bg-accent/10 text-accent" : "bg-[#8B5E3C]/10 text-[#8B5E3C]"
-                      }`}
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {project.links.map((link) => (
-                    <a
-                      key={link.label}
-                      href={link.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex w-fit items-center justify-center rounded-full border border-accent bg-white px-4 py-2 text-sm font-semibold text-accent transition duration-200 hover:bg-accent/5"
-                    >
-                      {link.label}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="experience" className="relative mx-auto mt-8 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl sm:p-10 lg:p-12">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">
-              Career path
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold text-foreground sm:text-4xl">
-              Experience
-            </h2>
-          </div>
-          <p className="max-w-xl text-sm leading-7 text-muted sm:text-base">
-            A track record of building product interfaces, shipping reliable web systems, and improving team velocity through thoughtful execution.
-          </p>
-        </div>
-
-        <div className="mt-8 space-y-4">
-          {experienceCards.map((item, index) => (
-            <article
-              key={`${item.company}-${item.period}`}
-              data-reveal="left"
-              className="reveal-item relative rounded-2xl border border-surface-border/70 bg-white p-6 pl-7 shadow-[0_8px_24px_rgba(97,135,100,0.08)]"
-              style={{ animationDelay: `${index * 110}ms` }}
-            >
-              <span className="absolute left-0 top-0 h-full w-1.5 rounded-l-2xl bg-[#618764]" />
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-base text-accent">{item.company}</p>
-                </div>
-                <span className="text-sm font-medium uppercase tracking-[0.2em] text-muted">
-                  {item.period}
-                </span>
-              </div>
-              <p className="mt-4 text-sm leading-7 text-foreground/80 sm:text-base">
-                {item.summary}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="education" className="relative mx-auto mt-8 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl sm:p-10 lg:p-12">
-        <div className="max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">
-            Education & achievements
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-foreground sm:text-4xl">
-            Education & Certifications
-          </h2>
-        </div>
-
-        <div className="mt-8 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-          <div className="rounded-[1.5rem] border border-surface-border/70 bg-[#EEF3E8] p-6">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">
-              Education
-            </h3>
-            <div className="mt-4 space-y-4">
-              {education.map((item) => (
-                <div key={item.school} className="rounded-2xl border border-surface-border/70 bg-white p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h4 className="font-display text-lg font-semibold text-foreground">{item.school}</h4>
-                      <p className="mt-1 text-sm text-accent">{item.program}</p>
+      {/* EDUCATION */}
+      <section id="education" className="relative mx-auto mt-8 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl dark:border-[#2f3b32] dark:bg-[#1f2320] sm:p-10 lg:p-12">
+        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Education</p>
+        <h2 className="mt-2 font-display text-3xl font-semibold text-foreground dark:text-[#f5f5ef] sm:text-4xl">Academic Journey</h2>
+        <div className="mt-10 overflow-x-auto pb-4">
+          <div className="flex min-w-max gap-4 md:gap-6">
+            {education.map((item) => (
+              <article key={item.school} className={`relative min-w-[280px] max-w-[280px] rounded-[1.5rem] border border-surface-border/70 bg-[#F9FCF6] p-6 shadow-[0_8px_24px_rgba(97,135,100,0.08)] dark:border-[#3b493f] dark:bg-[#2a312b] md:min-w-[320px] md:max-w-[320px] ${item.school === "World Citi Colleges Antipolo" ? "ring-2 ring-[#D7B24B]/60" : ""}`}>
+                <div className="absolute left-5 top-6 h-3 w-3 rounded-full bg-[#618764]" />
+                <div className="ml-4">
+                  <h3 className="font-display text-xl font-semibold text-foreground dark:text-[#f5f5ef]">{item.school}</h3>
+                  <p className="mt-1 text-base text-accent">{item.program}</p>
+                  <span className="mt-2 block text-sm font-medium uppercase tracking-[0.2em] text-muted dark:text-[#c7d2c3]">{item.period}</span>
+                  {item.honor ? (
+                    <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#D7B24B]/40 bg-[#FDE9A8] px-3 py-1 text-sm font-semibold text-[#7C591A]">
+                      <span>🏅</span>{item.honor} · Dean&apos;s Lister
                     </div>
-                    <span className="text-sm font-medium uppercase tracking-[0.2em] text-muted">{item.period}</span>
-                  </div>
-                  {item.honor ? <p className="mt-3 text-sm text-foreground/80">{item.honor}</p> : null}
+                  ) : null}
                 </div>
-              ))}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SKILLS & ACHIEVEMENTS */}
+      <section id="skills" className="relative mx-auto mt-8 w-full max-w-6xl overflow-hidden rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl dark:border-[#2f3b32] dark:bg-[#1f2320] sm:p-10 lg:p-12">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top_center,_rgba(97,135,100,0.2)_0%,_transparent_70%)]" />
+        <div className="relative">
+          <p className="text-sm font-semibold uppercase tracking-[0.35em] text-accent">Certifications &amp; awards</p>
+          <h2 className="mt-2 font-display text-3xl font-semibold text-foreground dark:text-[#f5f5ef] sm:text-4xl">Skills &amp; Achievements</h2>
+
+          {/* CERTS CAROUSEL */}
+          <div className="mt-8 flex items-center justify-between gap-3">
+            <div className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Featured highlights</div>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setActiveCertificationIndex((activeCertificationIndex + totalCerts - 1) % totalCerts)} className="rounded-full border border-surface-border/70 bg-white p-2 text-lg text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#272c26] dark:text-[#f5f5ef]" aria-label="Previous">←</button>
+              <button type="button" onClick={() => setActiveCertificationIndex((activeCertificationIndex + 1) % totalCerts)} className="rounded-full border border-surface-border/70 bg-white p-2 text-lg text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#272c26] dark:text-[#f5f5ef]" aria-label="Next">→</button>
             </div>
           </div>
+          <div className="mt-4 flex gap-4 overflow-x-auto pb-4">
+            {visibleCertifications.map((item) => (
+              <article key={item.title} className="group min-w-[240px] max-w-[240px] rounded-[1.25rem] border border-surface-border/70 bg-[#F9FCF6] p-4 shadow-sm transition duration-300 hover:-translate-y-1 dark:border-[#3b493f] dark:bg-[#2a312b]">
+                <div className="h-24 overflow-hidden rounded-[1rem]">
+                  <div className="h-full w-full bg-[linear-gradient(135deg,#618764_0%,#9CB080_100%)] transition-transform duration-500 group-hover:scale-[1.04]" style={{ transitionDelay: "1.5s" }} />
+                </div>
+                <h3 className="mt-4 font-display text-base font-semibold text-foreground dark:text-[#f5f5ef]">{item.title}</h3>
+                <p className="mt-1 text-sm text-accent">{item.issuer}</p>
+                <p className="mt-2 text-sm text-muted dark:text-[#c7d2c3]">{item.date}</p>
+              </article>
+            ))}
+          </div>
 
-          <div className="rounded-[1.5rem] border border-surface-border/70 bg-[#EEF3E8] p-6">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">
-              Certifications & awards
-            </h3>
-            <div className="mt-4 space-y-3">
-              {certifications.map((item) => (
-                <div key={item.title} className="rounded-2xl border border-surface-border/70 bg-white p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h4 className="font-display text-lg font-semibold text-foreground">{item.title}</h4>
-                      <p className="mt-1 text-sm text-accent">{item.issuer}</p>
+          {/* SKILL CAROUSELS */}
+          <div className="mt-10 space-y-6">
+
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Programming Languages</h3>
+              <div className="mt-4 overflow-x-auto rounded-[1.5rem] border border-surface-border/70 bg-[#F9FCF6] p-4 dark:border-[#3b493f] dark:bg-[#252b25]">
+                <div className="marquee-track flex w-max gap-4" style={{ animationDuration: "30s" }}>
+                  {[...programmingSkills, ...programmingSkills].map((name, i) => (
+                    <div key={i} className="flex min-w-[160px] items-center justify-center rounded-2xl border border-surface-border/70 bg-white p-3 shadow-sm dark:border-[#3b493f] dark:bg-[#2a312b]">
+                      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground dark:text-[#f5f5ef]">{name}</span>
                     </div>
-                    <span className="text-sm font-medium uppercase tracking-[0.2em] text-muted">{item.date}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Web &amp; Design Tools</h3>
+              <div className="mt-4 overflow-x-auto rounded-[1.5rem] border border-surface-border/70 bg-[#F9FCF6] p-4 dark:border-[#3b493f] dark:bg-[#252b25]">
+                <div className="marquee-track-reverse flex w-max gap-4" style={{ animationDuration: "28s" }}>
+                  {[...webTools, ...webTools].map((name, i) => (
+                    <div key={i} className="flex min-w-[160px] items-center justify-center rounded-2xl border border-surface-border/70 bg-white p-3 shadow-sm dark:border-[#3b493f] dark:bg-[#2a312b]">
+                      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground dark:text-[#f5f5ef]">{name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Design &amp; Creative</h3>
+              <div className="mt-4 overflow-x-auto rounded-[1.5rem] border border-surface-border/70 bg-[#F9FCF6] p-4 dark:border-[#3b493f] dark:bg-[#252b25]">
+                <div className="marquee-track flex w-max gap-4" style={{ animationDuration: "34s" }}>
+                  {[...designSkills, ...designSkills].map((name, i) => (
+                    <div key={i} className="flex min-w-[180px] items-center justify-center rounded-2xl border border-surface-border/70 bg-white p-3 shadow-sm dark:border-[#3b493f] dark:bg-[#2a312b]">
+                      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground dark:text-[#f5f5ef]">{name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Soft Skills</h3>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {softSkillsList.map((skill) => (
+                  <div key={skill} className="flex items-center gap-2 rounded-full border border-surface-border/70 bg-[#F9FCF6] px-4 py-2 text-sm font-semibold text-foreground shadow-sm dark:border-[#3b493f] dark:bg-[#252b25] dark:text-[#f5f5ef]">
+                    {skill}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section id="contact" className="relative mx-auto mt-8 mb-16 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl dark:border-[#2f3b32] dark:bg-[#1f2320] sm:p-10 lg:p-12">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Let&apos;s connect</p>
+            <h2 className="mt-2 font-display text-3xl font-semibold text-foreground dark:text-[#f5f5ef] sm:text-4xl">Get in touch</h2>
+            <p className="mt-4 max-w-xl text-sm leading-8 text-muted dark:text-[#c7d2c3] sm:text-base">
+              Interested in a polished website, a thoughtful visual identity, or a creative web build? I&apos;d love to hear about it.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              { label: "Email", value: "anzanoralex@gmail.com", href: "mailto:anzanoralex@gmail.com", icon: "✉️" },
+              { label: "Facebook", value: "@izumi.uchiha.547", href: "https://www.facebook.com/izumi.uchiha.547/", icon: "f" },
+              { label: "Instagram", value: "@lex_anzano", href: "https://www.instagram.com/lex_anzano/", icon: "📷" },
+              { label: "GitHub", value: "@Rarexu15", href: "https://github.com/Rarexu15", icon: "⌘" },
+              { label: "LinkedIn", value: "Ralex Anzano", href: "https://www.linkedin.com/in/ralex-anzano", icon: "in" },
+              { label: "Phone", value: "Upon request", href: "#", icon: "📞" },
+            ].map((link) => (
+              <a key={link.label} href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} rel={link.href.startsWith("http") ? "noreferrer" : undefined} className="rounded-[1.25rem] border border-surface-border/70 bg-[#F9FCF6] p-4 transition hover:-translate-y-1 hover:border-accent dark:border-[#3b493f] dark:bg-[#2a312b]">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-lg font-semibold text-accent">{link.icon}</span>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground dark:text-[#f5f5ef]">{link.label}</p>
+                    <p className="text-sm text-muted dark:text-[#c7d2c3]">{link.value}</p>
                   </div>
                 </div>
-              ))}
-            </div>
+              </a>
+            ))}
           </div>
         </div>
       </section>
 
-      <section id="skills" className="relative mx-auto mt-8 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl sm:p-10 lg:p-12">
-        <div className="max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">
-            Core strengths
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-foreground sm:text-4xl">
-            Skills
-          </h2>
-        </div>
+      {/* FOOTER */}
+      <footer className="px-6 pb-10 text-center text-sm text-muted dark:text-[#c7d2c3] sm:px-8 lg:px-12">
+        <p>© 2026 Ralex L. Anzano · Built with <span className="font-semibold text-accent">Next.js</span>, <span className="font-semibold text-accent">Tailwind CSS</span>, and <span className="font-semibold text-accent">Claude AI</span></p>
+      </footer>
 
-        <div className="mt-8 space-y-8">
-          <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">
-              Technical Skills
-            </h3>
-            <div className="mt-4 space-y-4">
-              <div className="overflow-hidden rounded-[1.5rem] border border-surface-border/70 bg-white p-4">
-                <div className="marquee-track flex w-max gap-4">
-                  {[...technicalSkills, ...technicalSkills].map((skill, index) => (
-                    <div key={`${skill.name}-${index}`} className="flex min-w-[120px] flex-col items-center rounded-2xl border border-surface-border/70 bg-white p-3 shadow-sm">
-                      <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#F8FAF7]">
-                        {skill.icon}
-                      </div>
-                      <span className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground">
-                        {skill.name}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="overflow-hidden rounded-[1.5rem] border border-surface-border/70 bg-white p-4">
-                <div className="marquee-track-reverse flex w-max gap-4">
-                  {[...technicalSkills.slice(0, 8), ...technicalSkills.slice(0, 8)].map((skill, index) => (
-                    <div key={`${skill.name}-reverse-${index}`} className="flex min-w-[120px] flex-col items-center rounded-2xl border border-surface-border/70 bg-white p-3 shadow-sm">
-                      <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#F8FAF7]">
-                        {skill.icon}
-                      </div>
-                      <span className="text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground">
-                        {skill.name}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">
-              Soft Skills
-            </h3>
-            <div className="mt-4 flex flex-wrap gap-3">
-              {softSkills.map((skill, index) => (
-                <span
-                  key={skill}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold ${
-                    index % 2 === 0 ? "bg-accent text-white" : "bg-brown text-white"
-                  }`}
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="contact" className="relative mx-auto mt-8 mb-16 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl sm:p-10 lg:p-12">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">
-              Let’s connect
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold text-foreground sm:text-4xl">
-              Contact
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-muted sm:text-base">
-              Interested in a polished website, a client-focused build, or a thoughtful visual direction? I’d love to hear about it.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <a
-              href="https://github.com/Rarexu15"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent-soft"
-            >
-              GitHub
-            </a>
-            <a
-              href="mailto:anzanoralex@gmail.com"
-              className="inline-flex items-center justify-center rounded-full border border-accent bg-white px-5 py-3 text-sm font-semibold text-accent transition hover:bg-accent/5"
-            >
-              anzanoralex@gmail.com
-            </a>
-          </div>
-        </div>
-      </section>
-
+      {/* BACK TO TOP */}
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label="Back to top"
-        className={`fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#618764] text-2xl font-semibold text-white shadow-[0_10px_30px_rgba(97,135,100,0.28)] transition-all duration-300 hover:scale-105 ${
-          showBackToTop ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
-        } animate-[pulse_2.4s_ease-in-out_infinite]`}
+        className={`fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#618764] text-2xl font-semibold text-white shadow-[0_10px_30px_rgba(97,135,100,0.28)] transition-all duration-300 hover:scale-105 ${showBackToTop ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
       >
         ↑
       </button>
+
     </main>
   );
 }
