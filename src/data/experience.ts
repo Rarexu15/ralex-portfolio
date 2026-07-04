@@ -5,6 +5,19 @@ export type ExperienceItem = {
   summary: string;
 };
 
+export type EducationItem = {
+  school: string;
+  program: string;
+  period: string;
+  honor?: string;
+};
+
+export type CertificationItem = {
+  title: string;
+  issuer: string;
+  date: string;
+};
+
 export const experience: ExperienceItem[] = [
   {
     title: "Junior Web Developer – Intern",
@@ -26,5 +39,52 @@ export const experience: ExperienceItem[] = [
     period: "Dec 2021 – Dec 2025",
     summary:
       "Completed 50+ custom character art and graphic commissions in Ibis Paint, building a loyal repeat-client base while strengthening visual storytelling and design skills.",
+  },
+];
+
+export const education: EducationItem[] = [
+  {
+    school: "World Citi Colleges Antipolo",
+    program: "BSIT",
+    period: "2022 – 2026",
+    honor: "Magna Cum Laude",
+  },
+  {
+    school: "Morong National High School",
+    program: "STEM",
+    period: "2020 – 2022",
+  },
+];
+
+export const certifications: CertificationItem[] = [
+  {
+    title: "Best in Java Programming",
+    issuer: "World Citi Colleges",
+    date: "2022",
+  },
+  {
+    title: "Dean's Lister",
+    issuer: "World Citi Colleges",
+    date: "1st–4th Year, 2022–2026",
+  },
+  {
+    title: "WordPress Website Development Training",
+    issuer: "Transcend Enterprise Solutions",
+    date: "March 2026",
+  },
+  {
+    title: "iSITE National IT Skills Competition",
+    issuer: "World Citi Colleges",
+    date: "March 2025",
+  },
+  {
+    title: "Data Speaks, Careers Listen",
+    issuer: "ISITE Inc.",
+    date: "November 2025",
+  },
+  {
+    title: "Cybersecurity Awareness & eGov SuperApp Orientation",
+    issuer: "DICT Region IV-A",
+    date: "August 2025",
   },
 ];

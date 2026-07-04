@@ -5,13 +5,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "#0A0A0A",
-        foreground: "#F5F5F5",
-        surface: "#161618",
-        "surface-border": "#262626",
-        accent: "#FF1F3D",
-        "accent-soft": "#FF4D5E",
-        muted: "#A3A3A3",
+        background: "#F8F9F4",
+        foreground: "#273338",
+        surface: "#FFFFFF",
+        "surface-border": "#D4E0C8",
+        accent: "#618764",
+        "accent-soft": "#9CB080",
+        muted: "#6B7B6E",
+        brown: "#8B5E3C",
+        white: "#FFFFFF",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "sans-serif"],

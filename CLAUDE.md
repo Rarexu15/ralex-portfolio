@@ -19,14 +19,15 @@
 * `public/` — Assets, images, and resume PDF.
 
 ## 🎨 Design System — "Red Futuristic"
-* **Theme:** Strict Dark Mode only. Near-black backgrounds with red as the dominant accent — think HUD / sci-fi terminal, not "Christmas red."
+* **Theme:** Strict Dark Mode only. Deep green-tinted backgrounds with muted olive as the dominant accent — think HUD / sci-fi terminal, not "Christmas green."
 * **Color Palette:**
-  * Background base: `#0A0A0A` / `#0D0D0F`
-  * Surface/card background: `#161618` with subtle `1px` border `#262626`
-  * Primary accent: `#FF1F3D` (signal red)
-  * Secondary accent / glow: `#FF4D5E` (lighter red for hover states)
-  * Muted text: `#A3A3A3`
-  * Primary text: `#F5F5F5`
+  * Background base: `#273338`
+  * Surface/card background: `#2B5748` with subtle `1px` border `#618764`
+  * Primary accent: `#9CB080`
+  * Secondary accent / glow: `#618764` (hover states)
+  * Muted text: `#9CB080`
+  * Primary text: `#F5F5F0`
+  * Highlight accent: `#8B5E3C`
 * **Visual Motifs:** Subtle grid/scanline backgrounds, glowing red borders on hover, thin animated underlines, gradient text on headings (red → white), occasional monospace accents for labels (e.g. tech stack tags) to reinforce the "futuristic/terminal" feel.
 * **Typography:**
   * Headings: `Space Grotesk` or `Sora` (geometric, modern, slightly technical feel).

@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0a;
-  --foreground: #f5f5f5;
-  --surface: #161618;
-  --surface-border: #262626;
-  --accent: #ff1f3d;
-  --accent-soft: #ff4d5e;
-  --muted: #a3a3a3;
+  --background: #f8f9f4;
+  --surface: #ffffff;
+  --surface-border: #d4e0c8;
+  --accent: #618764;
+  --accent-soft: #9cb080;
+  --foreground: #273338;
+  --muted: #6b7b6e;
+  --brown: #8b5e3c;
+  --white: #ffffff;
 }
 
 @theme inline {
@@ -18,6 +20,8 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-muted: var(--muted);
+  --color-brown: var(--brown);
+  --color-white: var(--white);
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);
   --font-mono: var(--font-jetbrains-mono);
@@ -36,14 +40,158 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top left, rgba(255, 31, 61, 0.12), transparent 28%),
-    var(--background);
+  background-color: var(--background);
+  background-image: radial-gradient(circle at top left, rgba(97, 135, 100, 0.06), transparent 70%);
   color: var(--foreground);
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 70%, white 30%);
-  color: white;
+  background: var(--accent);
+  color: var(--white);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nav-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badge-bounce {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes spin-reverse {
+  from {
+    transform: rotate(360deg) scale(1);
+  }
+  to {
+    transform: rotate(0deg) scale(1.04);
+  }
+}
+
+.hero-fade-up {
+  animation: fade-up 0.6s ease-out both;
+}
+
+.animate-nav-slide {
+  animation: nav-slide 0.5s ease-out both;
+}
+
+.animate-badge-bounce {
+  animation: badge-bounce 1.2s ease-in-out 0.2s both;
+}
+
+.profile-shell {
+  animation: float 3.6s ease-in-out infinite;
+}
+
+.profile-shell::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background: linear-gradient(90deg, #618764, #9cb080, #618764);
+  background-size: 200% 200%;
+  animation: spin 6s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.reveal-item {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.reveal-item.is-visible {
+  animation: fade-up 0.6s ease-out forwards;
+}
+
+.reveal-item[data-reveal="left"].is-visible {
+  animation-name: fade-left;
+}
+
+@keyframes fade-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.marquee-track {
+  animation: marquee 24s linear infinite;
+}
+
+.marquee-track-reverse {
+  animation: marquee-reverse 24s linear infinite;
+}
+
+.marquee-track:hover,
+.marquee-track-reverse:hover {
+  animation-play-state: paused;
 }
