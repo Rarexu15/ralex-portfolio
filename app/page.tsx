@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { certifications, education } from "../src/data/experience";
 
 const navItems = [
@@ -15,26 +15,10 @@ const navItems = [
 type ProjectView = "card" | "list" | "carousel";
 
 const focusCards = [
-  {
-    title: "Studying Laravel",
-    description: "Expanding backend skills with Laravel to build more robust and scalable web applications.",
-    icon: "📚",
-  },
-  {
-    title: "Taking Art Commissions",
-    description: "Continuing to create custom digital illustrations and character art for clients.",
-    icon: "🎨",
-  },
-  {
-    title: "Polishing WordPress Skills",
-    description: "Deepening expertise in WordPress development, custom plugins, and client site delivery.",
-    icon: "🌐",
-  },
-  {
-    title: "Building This Portfolio",
-    description: "Crafting this portfolio with Next.js, Tailwind CSS, and Claude AI.",
-    icon: "💻",
-  },
+  { title: "Studying Laravel", description: "Expanding backend skills with Laravel to build more robust and scalable web applications.", icon: "📚" },
+  { title: "Taking Art Commissions", description: "Continuing to create custom digital illustrations and character art for clients.", icon: "🎨" },
+  { title: "Polishing WordPress Skills", description: "Deepening expertise in WordPress development, custom plugins, and client site delivery.", icon: "🌐" },
+  { title: "Building This Portfolio", description: "Crafting this portfolio with Next.js, Tailwind CSS, and Claude AI.", icon: "💻" },
 ];
 
 const projectCards = [
@@ -92,10 +76,83 @@ const experienceCards = [
   },
 ];
 
-const programmingSkills = ["Java", "Visual Basic", "Python", "JavaScript", "PHP", "MySQL", "Basic Networking", "GitHub"];
-const webTools = ["WordPress", "Figma", "Canva", "Tailwind CSS", "UI/UX", "Hostinger", "Flutter", "Next.js"];
-const designSkills = ["Digital Illustration", "Character Art", "Ibis Paint", "Blender (Basic)", "Graphic Design", "Print Design", "Digital Art"];
-const softSkillsList = ["🚀 Fast Learner", "🔄 Adaptable", "🤝 Team Collaboration", "🎯 Goal-oriented", "🎨 Creative", "📋 MS Word & PowerPoint", "✏️ Translate Requirements into Design"];
+const programmingSkillsData = [
+  { name: "Java", emoji: "☕" },
+  { name: "Visual Basic", emoji: "🔷" },
+  { name: "Python", emoji: "🐍" },
+  { name: "JavaScript", emoji: "🟨" },
+  { name: "PHP", emoji: "🐘" },
+  { name: "MySQL", emoji: "🗄️" },
+  { name: "Basic Networking", emoji: "🌐" },
+  { name: "GitHub", emoji: "🐙" },
+];
+
+const webToolsData = [
+  { name: "WordPress", emoji: "🔵" },
+  { name: "Figma", emoji: "🎨" },
+  { name: "Canva", emoji: "🖼️" },
+  { name: "Tailwind CSS", emoji: "💨" },
+  { name: "UI/UX", emoji: "📐" },
+  { name: "Hostinger", emoji: "🌍" },
+  { name: "Flutter", emoji: "💙" },
+  { name: "Next.js", emoji: "▲" },
+];
+
+const designSkillsData = [
+  { name: "Digital Illustration", emoji: "🖌️" },
+  { name: "Character Art", emoji: "🧑‍🎨" },
+  { name: "Ibis Paint", emoji: "✏️" },
+  { name: "Blender (Basic)", emoji: "🌀" },
+  { name: "Graphic Design", emoji: "🖼️" },
+  { name: "Print Design", emoji: "🖨️" },
+  { name: "Digital Art", emoji: "💻" },
+];
+
+const softSkillsList = [
+  "🚀 Fast Learner",
+  "🔄 Adaptable",
+  "🤝 Team Collaboration",
+  "🎯 Goal-oriented",
+  "🎨 Creative",
+  "📋 MS Word & PowerPoint",
+  "✏️ Translate Requirements into Design",
+];
+
+function DraggableCarousel({ children, className }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const startX = useRef(0);
+  const scrollLeft = useRef(0);
+
+  const onMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    startX.current = e.pageX - (ref.current?.offsetLeft ?? 0);
+    scrollLeft.current = ref.current?.scrollLeft ?? 0;
+  };
+  const onMouseLeave = () => setIsDragging(false);
+  const onMouseUp = () => setIsDragging(false);
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging || !ref.current) return;
+    e.preventDefault();
+    const x = e.pageX - ref.current.offsetLeft;
+    const walk = (x - startX.current) * 1.5;
+    ref.current.scrollLeft = scrollLeft.current - walk;
+  };
+
+  return (
+    <div
+      ref={ref}
+      className={`overflow-x-auto cursor-grab active:cursor-grabbing select-none ${className ?? ""}`}
+      onMouseDown={onMouseDown}
+      onMouseLeave={onMouseLeave}
+      onMouseUp={onMouseUp}
+      onMouseMove={onMouseMove}
+      style={{ scrollbarWidth: "none" }}
+    >
+      {children}
+    </div>
+  );
+}
 
 export default function Home() {
   const [activeSection, setActiveSection] = useState("home");
@@ -105,7 +162,10 @@ export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [projectView, setProjectView] = useState<ProjectView>("card");
   const [activeProjectIndex, setActiveProjectIndex] = useState(0);
-  const [activeCertificationIndex, setActiveCertificationIndex] = useState(0);
+  const [certPage, setCertPage] = useState(0);
+  const certsPerPage = 3;
+  const totalPages = Math.max(1, Math.ceil(certifications.length / certsPerPage));
+  const pagedCerts = certifications.slice(certPage * certsPerPage, certPage * certsPerPage + certsPerPage);
 
   useEffect(() => {
     const storedTheme = window.localStorage.getItem("theme");
@@ -130,10 +190,23 @@ export default function Home() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 12);
       setShowBackToTop(window.scrollY > 300);
+
+      // Force "Contact" active once the page is scrolled to (or near) the bottom.
+      // The contact section is short, so its top can scroll past the
+      // IntersectionObserver's active band before the page finishes scrolling,
+      // which would otherwise leave a previous section highlighted instead.
+      const scrolledToBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (scrolledToBottom) {
+        setActiveSection("contact");
+      }
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -146,17 +219,13 @@ export default function Home() {
           if (entry.isIntersecting) setActiveSection(entry.target.id);
         });
       },
-      { rootMargin: "-30% 0px -50% 0px", threshold: 0.2 },
+      { rootMargin: "-10% 0px -60% 0px", threshold: 0.1 },
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, []);
 
   const activeProject = projectCards[activeProjectIndex] ?? projectCards[0];
-  const totalCerts = certifications.length;
-  const visibleCertifications = totalCerts <= 3
-    ? certifications
-    : certifications.slice(activeCertificationIndex, activeCertificationIndex + 3);
 
   return (
     <main className="relative flex min-h-screen flex-col overflow-x-hidden bg-background pt-24 text-foreground transition-colors duration-300">
@@ -430,80 +499,119 @@ export default function Home() {
       </section>
 
       {/* SKILLS & ACHIEVEMENTS */}
-      <section id="skills" className="relative mx-auto mt-8 w-full max-w-6xl overflow-hidden rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl dark:border-[#2f3b32] dark:bg-[#1f2320] sm:p-10 lg:p-12">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top_center,_rgba(97,135,100,0.2)_0%,_transparent_70%)]" />
-        <div className="relative">
-          <p className="text-sm font-semibold uppercase tracking-[0.35em] text-accent">Certifications &amp; awards</p>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-foreground dark:text-[#f5f5ef] sm:text-4xl">Skills &amp; Achievements</h2>
+      <section id="skills" className="mt-8 w-full px-6 py-12 text-white sm:px-8 lg:px-12" style={{ background: "linear-gradient(160deg, #2B5748 0%, #345f4f 45%, #618764 100%)" }}>
+        <div className="relative mx-auto w-full max-w-6xl rounded-[2rem] border border-white/15 bg-white/5 p-7 shadow-[0_0_35px_rgba(0,0,0,0.16)] backdrop-blur sm:p-10 lg:p-12">
+          <p className="text-sm font-semibold uppercase tracking-[0.35em] text-[#DCE8D8]">Certifications &amp; awards</p>
+          <h2 className="mt-2 font-display text-3xl font-semibold text-white sm:text-4xl">Skills &amp; Achievements</h2>
 
-          {/* CERTS CAROUSEL */}
-          <div className="mt-8 flex items-center justify-between gap-3">
-            <div className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Featured highlights</div>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setActiveCertificationIndex((activeCertificationIndex + totalCerts - 1) % totalCerts)} className="rounded-full border border-surface-border/70 bg-white p-2 text-lg text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#272c26] dark:text-[#f5f5ef]" aria-label="Previous">←</button>
-              <button type="button" onClick={() => setActiveCertificationIndex((activeCertificationIndex + 1) % totalCerts)} className="rounded-full border border-surface-border/70 bg-white p-2 text-lg text-foreground transition hover:border-accent hover:text-accent dark:border-[#3b493f] dark:bg-[#272c26] dark:text-[#f5f5ef]" aria-label="Next">→</button>
+          {/* CERTS — carousel with photo container + pagination */}
+          <div className="mt-8">
+            <div className="text-sm font-semibold uppercase tracking-[0.3em] text-[#DCE8D8]">Featured highlights</div>
+            <div className="mt-4 overflow-x-auto pb-2">
+              <div className="flex min-w-max gap-4 md:gap-6">
+                {pagedCerts.map((item) => (
+                  <article key={item.title} className="relative min-w-[280px] max-w-[280px] rounded-[1.5rem] border border-white/15 bg-white/10 p-6 backdrop-blur md:min-w-[320px] md:max-w-[320px]">
+                    <div className="absolute left-5 top-6 h-3 w-3 rounded-full bg-[#F7FCEB]" />
+                    <div className="ml-4">
+                      {/* PHOTO CONTAINER — drop actual certificate image here */}
+                      <div className="h-36 w-full overflow-hidden rounded-[1rem] bg-white/15">
+                        <div className="flex h-full w-full items-center justify-center text-sm font-medium text-white/70">
+                          📄 Add certificate photo
+                        </div>
+                      </div>
+                      <h3 className="mt-4 font-display text-xl font-semibold text-[#F7FCEB]">{item.title}</h3>
+                      <p className="mt-1 text-base text-[#DCE8D8]">{item.issuer}</p>
+                      <span className="mt-2 block text-sm font-medium uppercase tracking-[0.2em] text-[#c3d4bd]">{item.date}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="mt-4 flex gap-4 overflow-x-auto pb-4">
-            {visibleCertifications.map((item) => (
-              <article key={item.title} className="group min-w-[240px] max-w-[240px] rounded-[1.25rem] border border-surface-border/70 bg-[#F9FCF6] p-4 shadow-sm transition duration-300 hover:-translate-y-1 dark:border-[#3b493f] dark:bg-[#2a312b]">
-                <div className="h-24 overflow-hidden rounded-[1rem]">
-                  <div className="h-full w-full bg-[linear-gradient(135deg,#618764_0%,#9CB080_100%)] transition-transform duration-500 group-hover:scale-[1.04]" style={{ transitionDelay: "1.5s" }} />
-                </div>
-                <h3 className="mt-4 font-display text-base font-semibold text-foreground dark:text-[#f5f5ef]">{item.title}</h3>
-                <p className="mt-1 text-sm text-accent">{item.issuer}</p>
-                <p className="mt-2 text-sm text-muted dark:text-[#c7d2c3]">{item.date}</p>
-              </article>
-            ))}
+
+            {/* PAGINATION DOTS */}
+            <div className="mt-6 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setCertPage((p) => Math.max(0, p - 1))}
+                disabled={certPage === 0}
+                className="rounded-full border border-white/20 bg-white/10 p-2 text-sm text-white transition hover:border-white/40 hover:bg-white/20 disabled:opacity-30"
+                aria-label="Previous"
+              >
+                ←
+              </button>
+              <div className="flex gap-2">
+                {Array.from({ length: totalPages }).map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setCertPage(i)}
+                    className={`h-2.5 rounded-full transition-all ${certPage === i ? "w-6 bg-white" : "w-2.5 bg-white/30"}`}
+                    aria-label={`Page ${i + 1}`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setCertPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={certPage === totalPages - 1}
+                className="rounded-full border border-white/20 bg-white/10 p-2 text-sm text-white transition hover:border-white/40 hover:bg-white/20 disabled:opacity-30"
+                aria-label="Next"
+              >
+                →
+              </button>
+            </div>
           </div>
 
           {/* SKILL CAROUSELS */}
-          <div className="mt-10 space-y-6">
+          <div className="mt-10 space-y-8">
 
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Programming Languages</h3>
-              <div className="mt-4 overflow-x-auto rounded-[1.5rem] border border-surface-border/70 bg-[#F9FCF6] p-4 dark:border-[#3b493f] dark:bg-[#252b25]">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-[#DCE8D8]">Programming Languages</h3>
+              <DraggableCarousel className="mt-4 rounded-[1.5rem] border border-white/15 bg-white/10 p-4 backdrop-blur">
                 <div className="marquee-track flex w-max gap-4" style={{ animationDuration: "30s" }}>
-                  {[...programmingSkills, ...programmingSkills].map((name, i) => (
-                    <div key={i} className="flex min-w-[160px] items-center justify-center rounded-2xl border border-surface-border/70 bg-white p-3 shadow-sm dark:border-[#3b493f] dark:bg-[#2a312b]">
-                      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground dark:text-[#f5f5ef]">{name}</span>
+                  {[...programmingSkillsData, ...programmingSkillsData].map((skill, i) => (
+                    <div key={i} className="flex min-w-[140px] flex-col items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/10 p-3">
+                      <span className="text-2xl">{skill.emoji}</span>
+                      <span className="text-center text-xs font-semibold uppercase tracking-[0.15em] text-white">{skill.name}</span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </DraggableCarousel>
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Web &amp; Design Tools</h3>
-              <div className="mt-4 overflow-x-auto rounded-[1.5rem] border border-surface-border/70 bg-[#F9FCF6] p-4 dark:border-[#3b493f] dark:bg-[#252b25]">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-[#DCE8D8]">Web &amp; Design Tools</h3>
+              <DraggableCarousel className="mt-4 rounded-[1.5rem] border border-white/15 bg-white/10 p-4 backdrop-blur">
                 <div className="marquee-track-reverse flex w-max gap-4" style={{ animationDuration: "28s" }}>
-                  {[...webTools, ...webTools].map((name, i) => (
-                    <div key={i} className="flex min-w-[160px] items-center justify-center rounded-2xl border border-surface-border/70 bg-white p-3 shadow-sm dark:border-[#3b493f] dark:bg-[#2a312b]">
-                      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground dark:text-[#f5f5ef]">{name}</span>
+                  {[...webToolsData, ...webToolsData].map((skill, i) => (
+                    <div key={i} className="flex min-w-[140px] flex-col items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/10 p-3">
+                      <span className="text-2xl">{skill.emoji}</span>
+                      <span className="text-center text-xs font-semibold uppercase tracking-[0.15em] text-white">{skill.name}</span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </DraggableCarousel>
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Design &amp; Creative</h3>
-              <div className="mt-4 overflow-x-auto rounded-[1.5rem] border border-surface-border/70 bg-[#F9FCF6] p-4 dark:border-[#3b493f] dark:bg-[#252b25]">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-[#DCE8D8]">Design &amp; Creative</h3>
+              <DraggableCarousel className="mt-4 rounded-[1.5rem] border border-white/15 bg-white/10 p-4 backdrop-blur">
                 <div className="marquee-track flex w-max gap-4" style={{ animationDuration: "34s" }}>
-                  {[...designSkills, ...designSkills].map((name, i) => (
-                    <div key={i} className="flex min-w-[180px] items-center justify-center rounded-2xl border border-surface-border/70 bg-white p-3 shadow-sm dark:border-[#3b493f] dark:bg-[#2a312b]">
-                      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground dark:text-[#f5f5ef]">{name}</span>
+                  {[...designSkillsData, ...designSkillsData].map((skill, i) => (
+                    <div key={i} className="flex min-w-[160px] flex-col items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/10 p-3">
+                      <span className="text-2xl">{skill.emoji}</span>
+                      <span className="text-center text-xs font-semibold uppercase tracking-[0.15em] text-white">{skill.name}</span>
                     </div>
                   ))}
                 </div>
-              </div>
+              </DraggableCarousel>
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Soft Skills</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-[0.3em] text-[#DCE8D8]">Soft Skills</h3>
               <div className="mt-4 flex flex-wrap gap-3">
                 {softSkillsList.map((skill) => (
-                  <div key={skill} className="flex items-center gap-2 rounded-full border border-surface-border/70 bg-[#F9FCF6] px-4 py-2 text-sm font-semibold text-foreground shadow-sm dark:border-[#3b493f] dark:bg-[#252b25] dark:text-[#f5f5ef]">
+                  <div key={skill} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white">
                     {skill}
                   </div>
                 ))}
@@ -514,43 +622,45 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CONTACT */}
-      <section id="contact" className="relative mx-auto mt-8 mb-16 w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl dark:border-[#2f3b32] dark:bg-[#1f2320] sm:p-10 lg:p-12">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Let&apos;s connect</p>
-            <h2 className="mt-2 font-display text-3xl font-semibold text-foreground dark:text-[#f5f5ef] sm:text-4xl">Get in touch</h2>
-            <p className="mt-4 max-w-xl text-sm leading-8 text-muted dark:text-[#c7d2c3] sm:text-base">
-              Interested in a polished website, a thoughtful visual identity, or a creative web build? I&apos;d love to hear about it.
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              { label: "Email", value: "anzanoralex@gmail.com", href: "mailto:anzanoralex@gmail.com", icon: "✉️" },
-              { label: "Facebook", value: "@izumi.uchiha.547", href: "https://www.facebook.com/izumi.uchiha.547/", icon: "f" },
-              { label: "Instagram", value: "@lex_anzano", href: "https://www.instagram.com/lex_anzano/", icon: "📷" },
-              { label: "GitHub", value: "@Rarexu15", href: "https://github.com/Rarexu15", icon: "⌘" },
-              { label: "LinkedIn", value: "Ralex Anzano", href: "https://www.linkedin.com/in/ralex-anzano", icon: "in" },
-              { label: "Phone", value: "Upon request", href: "#", icon: "📞" },
-            ].map((link) => (
-              <a key={link.label} href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} rel={link.href.startsWith("http") ? "noreferrer" : undefined} className="rounded-[1.25rem] border border-surface-border/70 bg-[#F9FCF6] p-4 transition hover:-translate-y-1 hover:border-accent dark:border-[#3b493f] dark:bg-[#2a312b]">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-lg font-semibold text-accent">{link.icon}</span>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground dark:text-[#f5f5ef]">{link.label}</p>
-                    <p className="text-sm text-muted dark:text-[#c7d2c3]">{link.value}</p>
+      {/* CONTACT + FOOTER — joined into one full-width section so the Contact nav link scrolls to and highlights this whole block */}
+      <section id="contact" className="mt-8 w-full px-6 pb-10 pt-12 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-6xl rounded-[2rem] border border-surface-border/80 bg-white p-7 shadow-[0_0_40px_rgba(97,135,100,0.08)] backdrop-blur-xl dark:border-[#2f3b32] dark:bg-[#1f2320] sm:p-10 lg:p-12">
+          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Let&apos;s connect</p>
+              <h2 className="mt-2 font-display text-3xl font-semibold text-foreground dark:text-[#f5f5ef] sm:text-4xl">Get in touch</h2>
+              <p className="mt-4 max-w-xl text-sm leading-8 text-muted dark:text-[#c7d2c3] sm:text-base">
+                Interested in a polished website, a thoughtful visual identity, or a creative web build? I&apos;d love to hear about it.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                { label: "Email", value: "anzanoralex@gmail.com", href: "mailto:anzanoralex@gmail.com", icon: "✉️" },
+                { label: "Facebook", value: "@izumi.uchiha.547", href: "https://www.facebook.com/izumi.uchiha.547/", icon: "f" },
+                { label: "Instagram", value: "@lex_anzano", href: "https://www.instagram.com/lex_anzano/", icon: "📷" },
+                { label: "GitHub", value: "@Rarexu15", href: "https://github.com/Rarexu15", icon: "⌘" },
+                { label: "LinkedIn", value: "Ralex Anzano", href: "https://www.linkedin.com/in/ralex-anzano", icon: "in" },
+                { label: "Phone", value: "Upon request", href: "#", icon: "📞" },
+              ].map((link) => (
+                <a key={link.label} href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} rel={link.href.startsWith("http") ? "noreferrer" : undefined} className="rounded-[1.25rem] border border-surface-border/70 bg-[#F9FCF6] p-4 transition hover:-translate-y-1 hover:border-accent dark:border-[#3b493f] dark:bg-[#2a312b]">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/10 text-lg font-semibold text-accent">{link.icon}</span>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground dark:text-[#f5f5ef]">{link.label}</p>
+                      <p className="text-sm text-muted dark:text-[#c7d2c3]">{link.value}</p>
+                    </div>
                   </div>
-                </div>
-              </a>
-            ))}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
-      </section>
 
-      {/* FOOTER */}
-      <footer className="px-6 pb-10 text-center text-sm text-muted dark:text-[#c7d2c3] sm:px-8 lg:px-12">
-        <p>© 2026 Ralex L. Anzano · Built with <span className="font-semibold text-accent">Next.js</span>, <span className="font-semibold text-accent">Tailwind CSS</span>, and <span className="font-semibold text-accent">Claude AI</span></p>
-      </footer>
+        {/* FOOTER — part of the contact section so scrolling to the bottom keeps "Contact" highlighted in the nav */}
+        <footer className="mt-10 text-center text-sm text-muted dark:text-[#c7d2c3]">
+          <p>© 2026 Ralex L. Anzano · Built with <span className="font-semibold text-accent">Next.js</span>, <span className="font-semibold text-accent">Tailwind CSS</span>, and <span className="font-semibold text-accent">Claude AI</span></p>
+        </footer>
+      </section>
 
       {/* BACK TO TOP */}
       <button
